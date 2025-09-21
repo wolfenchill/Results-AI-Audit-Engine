@@ -1,0 +1,75 @@
+{
+  "schema_name": "BiophysicalReviewRecord",
+  "schema_version": "1.0",
+  "review_metadata": {
+    "reviewer": {
+      "name": "AI Biophysical Review Agent",
+      "role": "Senior computational biophysicist and AI data analyst"
+    },
+    "organization": "Independent",
+    "review_date": "2025-09-21T00:00:00Z",
+    "run_package_id": "MECP2_MBD_WT_probe_FINAL",
+    "target": {
+      "name": "MECP2 MBD (WT)",
+      "chain": "A",
+      "length_aa": 70,
+      "sequence": "RGPYDDPTLPEGWTRKLKQRKSGRSAGKYDVYLINPQGKAFRSKVELIYFEKVGDTSLDPNDFDFTVTGR"
+    },
+    "run_claim": "The isolated WT MECP2 MBD (70 aa) does not maintain a stable/native-like fold in this modeling framework across the tested parameter sweeps.",
+    "package_stats": {
+      "runs_prepared": 108,
+      "failures": 0,
+      "evidence_package_timestamp": "2025-08-26 13:24:59"
+    },
+    "metric_units": {
+      "RMSD": "angstrom",
+      "Rg": "angstrom"
+    },
+    "method_notes": "Coarse-grained/knowledge-based folding probe with tunable contributions for contacts (k_contact), electrostatics (k_elec), hydrogen bonds (k_hbond), and Ramachandran (k_rama); multiple seeds per parameter set; final-frame metrics aggregated."
+  },
+  "executive_summary": {
+    "narrative": "Across 108 completed simulations of the isolated WT MECP2 MBD (70 aa), none approached a native-like fold. The best and median terminal RMSDs were uniformly high (RMSD_min \u2248 14.38 \u00c5; RMSD_median \u2248 14.40 \u00c5) irrespective of force-field parameterization (contacts, electrostatics, H-bonds, Ramachandran). Radii of gyration spanned compact to expanded states (Rg_min = 8.59 \u00c5; Rg_median \u2248 10.35 \u00c5; Rg up to 12.11 \u00c5), indicating heterogeneous, nonconvergent conformations rather than a stable, reproducible fold. Parameter sweeps (k_contact 0.03\u20130.07; k_elec 0.05\u20130.15; k_hbond 12\u201314; k_rama 1.5\u20132.5) altered energetic penalties but did not reduce RMSD, consistent with failure to establish the native secondary/tertiary network. Collectively, the data robustly support that the isolated WT MBD remains structurally compromised in this model and does not maintain a stable fold.",
+    "final_verdict": "CONFIRMED"
+  },
+  "artifact_analysis": [
+    {
+      "artifact_group": "MECP2_MBD_WT_probe_FINAL_report_20250826_132458.md",
+      "findings": [
+        "Report lists 108 runs with 0 failures, indicating complete sampling across the intended parameter grid.",
+        "Top 10 runs all show identical lowest final RMSD = 14.3807 \u00c5 and Rg = 12.1094 \u00c5 with total_loss = 224.564, despite differing k_elec, k_hbond, and k_rama settings.",
+        "Uniformly high best RMSD (~14.38 \u00c5) is far from native-like for a 70 aa domain, implying no trajectory achieved correct fold.",
+        "Sequence confirmation (70 aa, chain A) matches the stated target, reducing the likelihood of sequence mismatch as a cause of high RMSD."
+      ],
+      "conclusion": "Strongly supports the RUN CLAIM: even the best-ranked structures remain far from native-like across all tested parameterizations."
+    },
+    {
+      "artifact_group": "traj_MECP2_MBD_WT_probe_FINAL_Ct0p03_Elec0p05_HB12p0_Rama1p5_s11.pdb",
+      "findings": [
+        "Git-LFS pointer confirms availability of the trajectory/structure file for the best-ranked run (OID sha256:922051..., size ~0.997 MB), matching the top entry in the report.",
+        "Associated metrics for this trajectory (from report/raw CSV) are RMSD = 14.3807 \u00c5 and Rg = 12.1094 \u00c5 at the terminal frame, indicative of a non-native, relatively expanded conformation.",
+        "Direct coordinate inspection is not possible from the pointer snippet alone; interpretation relies on linked metrics rather than visual/structural annotation."
+      ],
+      "conclusion": "Supports the RUN CLAIM by providing the concrete structural artifact corresponding to the high-RMSD top solution; no evidence here of a native-like fold."
+    },
+    {
+      "artifact_group": "MECP2_MBD_WT_probe_FINAL_by_param_20250826_132458.csv",
+      "findings": [
+        "Across all parameter combinations (k_contact 0.03/0.05/0.07; k_elec 0.05/0.1/0.15; k_hbond 12/14; k_rama 1.5/2.0/2.5), RMSD_median is invariant at ~14.3996 \u00c5 and RMSD_min at ~14.3807 \u00c5 with tiny RMSD_std (~0.0266), showing no parametric improvement toward the native state.",
+        "Rg_median is constant at ~10.3478 \u00c5 with Rg_min ~8.5862 \u00c5 and substantial Rg_std (~2.49), evidencing a spread from compact to expanded terminal conformations without convergence.",
+        "total_loss_median scales with k_contact (e.g., ~204.78 at 0.03, ~341.30 at 0.05, ~477.82 at 0.07), confirming that parameter changes affect energetic penalties as intended, yet structural accuracy (RMSD) does not improve."
+      ],
+      "conclusion": "Decisively supports the RUN CLAIM: parameter sweeps altered energies but failed to reduce RMSD or produce a stable, native-like fold."
+    },
+    {
+      "artifact_group": "MECP2_MBD_WT_probe_FINAL_raw_20250826_132458.csv",
+      "findings": [
+        "Per-run terminal records show two representative seeds behaving consistently across parameter settings: seed s3 yields RMSD ~14.4184 \u00c5 with compact Rg ~8.5862 \u00c5; seed s11 yields RMSD ~14.3807 \u00c5 with expanded Rg ~12.1094 \u00c5.",
+        "Despite variations in k_elec, k_hbond, and k_rama, terminal RMSD remains effectively unchanged per seed, indicating insensitivity of structural accuracy to these force-field weights.",
+        "Contact-related totals (e.g., total_loss) scale predictably with k_contact (e.g., ~185 at 0.03, ~308 at 0.05, ~432 at 0.07), verifying parameter application while underscoring the lack of structural benefit.",
+        "Heterogeneous Rg at similar RMSD implies multiple non-native basins with comparable distance-to-native but differing compaction; no trajectory shows approach to native topology."
+      ],
+      "conclusion": "Strong support for the RUN CLAIM: detailed per-run data confirm persistent, high-RMSD, non-native outcomes across seeds and parameters with heterogeneous compaction but no folding to the native state."
+    }
+  ],
+  "synthesis_and_recommendation": "All artifacts concordantly indicate that the isolated WT MECP2 MBD (70 aa) does not achieve a native-like fold in this modeling setup. RMSD remains ~14.38\u201314.40 \u00c5 across 108 runs and diverse parameter settings, while Rg spans compact to expanded states, demonstrating nonconvergent, non-native terminal conformations. Parameter manipulations change energetic penalties but not structural fidelity. Recommendation: (1) Verify RMSD reference mapping and alignment (residue indexing, termini handling) to exclude technical inflation of RMSD. (2) Increase sampling and diversify exploration (replica exchange, metadynamics, longer trajectories) to overcome trapping. (3) Expand force-field design: include explicit/anisotropic hydrogen-bond angular terms, revised contact definitions, desolvation/hydrophobic balance, and broader parameter ranges. (4) Add biophysical context known to stabilize MBD (e.g., methylated DNA ligand, ionic strength) and/or use experimentally guided restraints (secondary structure/contact-map priors). (5) Track additional observables (Q-score/contact-map similarity, secondary-structure content) over time rather than final-frame only. These steps will help determine whether failure is due to intrinsic disorder under isolation, insufficient sampling, or force-field/model limitations."
+}

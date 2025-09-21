@@ -1,0 +1,64 @@
+{
+  "schema_name": "BiophysicalReviewRecord",
+  "schema_version": "1.0",
+  "review_metadata": {
+    "reviewer_role": "Senior computational biophysicist and AI data analyst",
+    "review_date_utc": "2025-09-21T00:00:00Z",
+    "run_id": "MECP2_MBD_R106W_probe_FINAL_20250826_134634",
+    "target": "MECP2 MBD (R106W) isolated domain",
+    "chain": "A",
+    "sequence_length": 70,
+    "data_package_generated_utc": "2025-08-26 13:46:34",
+    "run_claim": "Isolated R106W MBD is structurally compromised and does not form a stably folded, native-like structure under tested force-field weightings."
+  },
+  "executive_summary": {
+    "narrative": "Across 108 parameterized folding probes (0 failures), the isolated R106W MBD consistently failed to approach a native-like structure. The best final RMSD plateaued at ~14.38 \u00c5 (range ~14.38\u201314.42 \u00c5) irrespective of contact, electrostatic, hydrogen-bond, or Ramachandran weightings, indicating no entry into a native basin. Ensembles toggled between two misfolded meta-states\u2014compact (Rg ~8.59 \u00c5) and more expanded-compact (Rg ~12.11 \u00c5)\u2014but neither reduced RMSD, and no run achieved sub-10 \u00c5 RMSD. Energy shifts (e.g., contact scaling) altered losses and contact counts (\u2248639\u2013710) without improving structural fidelity. Collectively, the parameter-insensitive high RMSD and heterogeneous compaction profiles support a structurally compromised, non-stably folded isolated R106W MBD.",
+    "final_verdict": "CONFIRMED"
+  },
+  "artifact_analysis": [
+    {
+      "artifact_group": "MECP2_MBD_R106W_probe_FINAL_report_20250826_134634.md",
+      "findings": [
+        "Report metadata: 108 runs prepared; 0 failures, confirming broad parameter sweep completed successfully.",
+        "Ground-truth sequence (Chain A) length 70 provided; establishes reference for RMSD calculations.",
+        "Top-10 runs list shows identical best RMSD = 14.3807 \u00c5, Rg = 12.1094 \u00c5, total_loss = 224.564 across multiple parameterizations, indicating convergence to the same misfolded endpoint rather than a native-like basin.",
+        "No run reported sub-10 \u00c5 RMSD; best outcomes plateau near 14.38\u201314.42 \u00c5, far from native-like accuracy for a small domain.",
+        "Best-performing identifiers correspond to different H-bond and Ramachandran weights under the same contact/electrostatics base, yet yield the same structural metrics, highlighting parameter insensitivity of the endpoint structure."
+      ],
+      "conclusion": "Supports the RUN CLAIM. Despite exhaustive parameterization and zero run failures, the best RMSD remained ~14.38 \u00c5 with homogeneous top outcomes, demonstrating failure to enter a native basin."
+    },
+    {
+      "artifact_group": "traj_MECP2_MBD_R106W_probe_FINAL_Ct0p03_Elec0p05_HB12p0_Rama1p5_s11.pdb",
+      "findings": [
+        "LFS pointer indicates a complete trajectory (size ~0.95\u20131.0 MB) for the best-scoring run (patch s11).",
+        "Cross-referenced with raw CSV: final frame RMSD = 14.3807 \u00c5 and Rg = 12.1094 \u00c5, i.e., the globally best but still non-native endpoint.",
+        "This trajectory corresponds to the expanded-compact meta-state (Rg ~12.11 \u00c5) observed across multiple parameterizations.",
+        "No independent evidence from this file of secondary-structure recovery or approach to a native basin; trajectory selection reinforces that the closest approach remains non-native."
+      ],
+      "conclusion": "Supports the RUN CLAIM. The best-run trajectory culminates at ~14.38 \u00c5 RMSD with Rg ~12.11 \u00c5, providing no evidence of native-like folding."
+    },
+    {
+      "artifact_group": "MECP2_MBD_R106W_probe_FINAL_by_param_20250826_134634.csv",
+      "findings": [
+        "Across all parameter combinations: RMSD_min = 14.3807 \u00c5; RMSD_median \u2248 14.3996 \u00c5; RMSD_std \u2248 0.0266 \u00c5, indicating extremely tight clustering at high RMSD and lack of parameter sensitivity.",
+        "Rg statistics are broad but bimodal-compatible: Rg_min = 8.5862 \u00c5; Rg_median \u2248 10.3478 \u00c5; Rg_std \u2248 2.49 \u00c5, consistent with alternating compact (~8.6 \u00c5) and expanded-compact (~12.1 \u00c5) meta-states.",
+        "Varying k_contact_springs rescales total_loss_median (e.g., ~204.78 at 0.03, ~341.30 at 0.05, ~477.82 at 0.07) without any improvement in RMSD statistics.",
+        "Changing hydrogen-bond (12\u219214) and Ramachandran (1.5\u21922.5) weightings has no measurable effect on RMSD minima or dispersion.",
+        "Electrostatics base (0.05, 0.10, 0.15) similarly does not alter RMSD minima; structural fidelity is decoupled from these tunings in this system."
+      ],
+      "conclusion": "Supports the RUN CLAIM. The parameter-wide invariance of RMSD minima at ~14.38 \u00c5 and stable bimodal Rg profile indicate persistent failure to reach native-like conformations under diverse force weightings."
+    },
+    {
+      "artifact_group": "MECP2_MBD_R106W_probe_FINAL_raw_20250826_134634.csv",
+      "findings": [
+        "Per-run end states (step 1499) show two reproducible meta-states: compact (Rg \u2248 8.586 \u00c5, RMSD \u2248 14.418 \u00c5, contacts \u2248 639) and expanded-compact (Rg \u2248 12.109 \u00c5, RMSD \u2248 14.381 \u00c5, contacts \u2248 710).",
+        "The globally best RMSD occurs in the expanded-compact state (s11), yet improvement vs. compact is marginal (~0.04 \u00c5), leaving RMSD far above native-like thresholds.",
+        "Contact counts vary (~639\u2013710) with energy scaling, but structural fidelity (RMSD) remains unchanged, demonstrating that increased contacts do not translate into correct topology.",
+        "Total_loss equals the contact energy term under the sampled outputs, and scales linearly with k_contact_springs; energy reductions or increases did not drive entry into a native basin.",
+        "All sampled parameter combinations terminate at high RMSD (~14.38\u201314.42 \u00c5) by step 1499, with no evidence of late-stage convergence."
+      ],
+      "conclusion": "Supports the RUN CLAIM. Raw per-run data reveal stable trapping in misfolded meta-states with invariant high RMSD, despite variation in contact count and energy scaling."
+    }
+  ],
+  "synthesis_and_recommendation": "All artifacts agree: the isolated MECP2 MBD R106W does not approach a native-like state under extensive parameter variation. RMSD plateaus near 14.38 \u00c5 across 108 runs, with ensembles fluctuating between two misfolded compaction modes (Rg ~8.6 \u00c5 and ~12.1 \u00c5). Energy reweighting (contacts, electrostatics, H-bonds, Ramachandran) shifts losses and contact counts but leaves RMSD unchanged, indicating absence of a native basin in this context. Recommendation: (1) test constructs including flanking segments or partner DNA to reconstitute native folding determinants; (2) extend sampling with enhanced conformational exploration (e.g., tempering, replica exchange) to rule out kinetic trapping; (3) initialize from diverse secondary-structure seeds to assess robustness; and (4) compare against WT MBD to quantify R106W-specific destabilization. Overall assessment remains that the RUN CLAIM is confirmed."
+}

@@ -45,6 +45,13 @@ import io
 from pathlib import Path
 from typing import Dict, Any, List, Tuple
 
+# --- .env support ---
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except Exception:
+    pass
+
 # --- AI Model Libraries ---
 try:
     import google.generativeai as genai
@@ -96,12 +103,12 @@ if not logger.handlers:
 CHATGPT_TPM_LIMIT = 150000
 CHATGPT_REQUEST_TOKEN_BUDGET = 120000
 ESTIMATED_IMAGE_TOKENS = 850
-RUN_LIMIT = 0
+RUN_LIMIT = int(os.getenv("RUN_LIMIT", "0"))
 # ==============================================================================
 
 # --------------------------- Constants & Prompts -----------------------------
 GEMINI_MODEL_NAME = "gemini-1.5-pro-latest"
-CHATGPT_MODEL_NAME = "gpt-4o"
+CHATGPT_MODEL_NAME = os.getenv("OPENAI_MODEL", "gpt-5")
 GITHUB_DATA_REPO_URL = "https://github.com/ProteinFoldingEngine/Results-AI-Audit-Engine.git"
 PROJECT_NAME = "MECP2"
 DATA_REPO_NAME = "Results-AI-Audit-Engine"
@@ -220,14 +227,69 @@ def call_chatgpt_api(model_client, payload, expect_json=True, max_retries=3) -> 
     for attempt in range(max_retries):
         try:
             logger.info(f"      --> Attempting OpenAI API call (Attempt {attempt + 1}/{max_retries})...")
-            request_params = {"model": CHATGPT_MODEL_NAME, "messages": messages, "temperature": 0.2 if expect_json else 0.4, "max_tokens": 4096}
-            if expect_json: request_params["response_format"] = {"type": "json_object"}
+            is_gpt5 = str(CHATGPT_MODEL_NAME).lower().startswith("gpt-5")
+            request_params = {"model": CHATGPT_MODEL_NAME, "messages": messages}
+            # Only set optional params for non-GPT-5 models
+            if not is_gpt5:
+                request_params["temperature"] = 0.2 if expect_json else 0.4
+                request_params["max_tokens"] = 4096
+                if expect_json:
+                    request_params["response_format"] = {"type": "json_object"}
             response = model_client.chat.completions.create(**request_params)
-            content = response.choices[0].message.content
+            content = (response.choices[0].message.content or "").strip()
             usage = {"prompt_tokens": response.usage.prompt_tokens, "completion_tokens": response.usage.completion_tokens}
-            return (json.loads(content) if expect_json else content.strip()), usage
+            if not expect_json:
+                return content, usage
+            # Robust JSON parsing and auto-repair path
+            # 1) Strict parse
+            try:
+                return json.loads(content), usage
+            except Exception:
+                pass
+            # 2) Strip common code fences/wrappers
+            cleaned = content.replace("```json", "").replace("```", "").strip()
+            try:
+                return json.loads(cleaned), usage
+            except Exception:
+                pass
+            # 3) Extract first JSON object substring
+            try:
+                start = cleaned.find("{"); end = cleaned.rfind("}")
+                if start != -1 and end != -1 and end > start:
+                    return json.loads(cleaned[start:end+1]), usage
+            except Exception:
+                pass
+            # 4) Ask model to repair to pure JSON
+            repair_messages = [
+                {"role": "user", "content": [{"type": "text", "text": "Convert the following to a single valid JSON object. Output JSON only, no prose."}]},
+                {"role": "user", "content": [{"type": "text", "text": cleaned[:15000]}]}
+            ]
+            repair_params = {"model": CHATGPT_MODEL_NAME, "messages": repair_messages}
+            if not is_gpt5:
+                repair_params["temperature"] = 0.0
+                repair_params["max_tokens"] = 2048
+                repair_params["response_format"] = {"type": "json_object"}
+            repair_resp = model_client.chat.completions.create(**repair_params)
+            repair_content = (repair_resp.choices[0].message.content or "").strip()
+            repair_content = repair_content.replace("```json", "").replace("```", "").strip()
+            return json.loads(repair_content), usage
         except Exception as e: logger.error(f"OpenAI API error on attempt {attempt + 1}: {e}"); time.sleep(5 * (attempt + 1))
     return ({"error": "API call failed after multiple retries."} if expect_json else "# Manuscript Generation Failed"), {}
+
+def _get_token_encoder_for_openai_model(model_name: str):
+    if not TIKTOKEN_AVAILABLE:
+        return None
+    try:
+        return tiktoken.encoding_for_model(model_name)
+    except Exception:
+        # Fallbacks for newer/unknown models
+        try:
+            return tiktoken.get_encoding("o200k_base")
+        except Exception:
+            try:
+                return tiktoken.get_encoding("cl100k_base")
+            except Exception:
+                return None
 
 def run_holistic_review_synthesis(findings_doc: Dict, root_dir: Path, model_client: Any, api_call_function: callable, is_chatgpt: bool):
     project_thesis = findings_doc.get("thesis", {}).get("canonical_field_claim", {}).get("statement", "No project thesis provided.")
@@ -239,9 +301,9 @@ def run_holistic_review_synthesis(findings_doc: Dict, root_dir: Path, model_clie
     tpm_window_start_time = time.time()
     tokens_used_in_window = 0
     tpm_threshold = CHATGPT_TPM_LIMIT * 0.95
-    encoder = tiktoken.encoding_for_model(CHATGPT_MODEL_NAME) if is_chatgpt and TIKTOKEN_AVAILABLE else None
-    if is_chatgpt and not encoder:
-        logger.error("FATAL: `tiktoken` library is required for ChatGPT. Please `pip install tiktoken`."); return
+    encoder = _get_token_encoder_for_openai_model(CHATGPT_MODEL_NAME) if is_chatgpt else None
+    if is_chatgpt and TIKTOKEN_AVAILABLE and encoder is None:
+        logger.warning("tiktoken could not map model; proceeding without token budgeting.")
 
     output_dir = Path(REVIEW_REPORTS_DIR); output_dir.mkdir(exist_ok=True)
     logger.info(f"PHASE 1: Starting Holistic Review Synthesis for {len(runs)} run(s).")
@@ -255,8 +317,8 @@ def run_holistic_review_synthesis(findings_doc: Dict, root_dir: Path, model_clie
         logger.info("  - Step 1: Assembling and packing evidence payload...")
         evidence_payload, included_artifacts_for_schema, prompt_tokens_for_this_run = [], [], 0
         sorted_artifacts = sorted(run.get("artifacts", []), key=lambda x: priority_roles.index(x.get("role")) if x.get("role") in priority_roles else 99)
-        base_summary_prompt_cost = len(encoder.encode(PROMPT_LIBRARY["executive_summary_synthesis"])) if is_chatgpt else 0
-        base_full_prompt_cost = len(encoder.encode(PROMPT_LIBRARY["holistic_review_synthesis"])) if is_chatgpt else 0
+        base_summary_prompt_cost = len(encoder.encode(PROMPT_LIBRARY["executive_summary_synthesis"])) if (is_chatgpt and encoder) else 0
+        base_full_prompt_cost = len(encoder.encode(PROMPT_LIBRARY["holistic_review_synthesis"])) if (is_chatgpt and encoder) else 0
         prompt_tokens_for_this_run = max(base_summary_prompt_cost, base_full_prompt_cost)
 
         for art in sorted_artifacts:
@@ -274,9 +336,9 @@ def run_holistic_review_synthesis(findings_doc: Dict, root_dir: Path, model_clie
                     else: content_str = path.read_text(encoding='utf-8', errors='ignore')
                     if not content_str: continue
                     content = f"\n--- Snippet from: {path.name} ---\n```\n{content_str}\n```"
-                    estimated_cost = len(encoder.encode(content)) if is_chatgpt else 0
+                    estimated_cost = len(encoder.encode(content)) if (is_chatgpt and encoder) else 0
                 
-                if is_chatgpt and (prompt_tokens_for_this_run + estimated_cost > CHATGPT_REQUEST_TOKEN_BUDGET):
+                if is_chatgpt and encoder and (prompt_tokens_for_this_run + estimated_cost > CHATGPT_REQUEST_TOKEN_BUDGET):
                     logger.warning(f"  - SKIPPING BY REQUEST BUDGET ({role}): '{path.name}' (Est. cost: {estimated_cost})")
                     continue
                 if role in ["comprehensive_png", "diagnostics_png"]: evidence_payload.extend([f"\n--- Image file: {path.name} ---", content])
@@ -287,7 +349,7 @@ def run_holistic_review_synthesis(findings_doc: Dict, root_dir: Path, model_clie
             except Exception as e: logger.warning(f"  - FAILED TO ATTACH: {path.name}: {e}")
 
         estimated_total_cost_for_run = prompt_tokens_for_this_run * 2
-        if is_chatgpt:
+        if is_chatgpt and encoder:
             elapsed = time.time() - tpm_window_start_time
             if elapsed > 60:
                 logger.info(f"TPM Governor: Resetting token window ({elapsed:.1f}s elapsed).")
@@ -302,7 +364,7 @@ def run_holistic_review_synthesis(findings_doc: Dict, root_dir: Path, model_clie
         summary_prompt_text = _safe_prompt_format(PROMPT_LIBRARY["executive_summary_synthesis"], RUN_CLAIM=run_claim)
         summary_payload = [summary_prompt_text] + evidence_payload
         summary_json, usage1 = api_call_function(model_client, summary_payload, expect_json=True)
-        if is_chatgpt and usage1: tokens_used_in_window += usage1.get("prompt_tokens", 0) + usage1.get("completion_tokens", 0)
+        if is_chatgpt and encoder and usage1: tokens_used_in_window += usage1.get("prompt_tokens", 0) + usage1.get("completion_tokens", 0)
         if not isinstance(summary_json, dict) or "executive_summary" not in summary_json:
             logger.error(f"  - ❌ FAILED to generate a valid executive summary for Run {run_id}. Response: {summary_json}"); continue
         logger.info(f"  - ✅ Successfully generated executive summary. Verdict: {summary_json['executive_summary'].get('final_verdict')}")
@@ -312,7 +374,7 @@ def run_holistic_review_synthesis(findings_doc: Dict, root_dir: Path, model_clie
         full_report_prompt = _safe_prompt_format(PROMPT_LIBRARY["holistic_review_synthesis"], PRE_COMPUTED_SUMMARY=json.dumps(summary_json, indent=2), BRR_SCHEMA_TEMPLATE=dynamic_schema)
         full_report_payload = [full_report_prompt] + evidence_payload
         final_brr_json, usage2 = api_call_function(model_client, full_report_payload, expect_json=True)
-        if is_chatgpt and usage2: tokens_used_in_window += usage2.get("prompt_tokens", 0) + usage2.get("completion_tokens", 0)
+        if is_chatgpt and encoder and usage2: tokens_used_in_window += usage2.get("prompt_tokens", 0) + usage2.get("completion_tokens", 0)
         if isinstance(final_brr_json, dict) and "error" in final_brr_json:
             logger.error(f"  - ❌ FAILED to synthesize full BRR for Run {run_id}. API Error: {final_brr_json['error']}"); continue
 
@@ -348,8 +410,11 @@ def main():
     is_chatgpt = (ai_model_choice == "ChatGPT")
     if is_chatgpt:
         if not OPENAI_AVAILABLE: logger.critical("FATAL: 'openai' not installed."); return
-        api_key = openai_api_key
+        api_key = openai_api_key or os.getenv("OPENAI_API_KEY")
         if not api_key: logger.critical("FATAL: OpenAI API Key not provided."); return
+        # Allow model override via environment variable at runtime
+        global CHATGPT_MODEL_NAME
+        CHATGPT_MODEL_NAME = os.getenv("OPENAI_MODEL", CHATGPT_MODEL_NAME)
         try: model_client = openai.OpenAI(api_key=api_key); api_call_function = call_chatgpt_api; logger.info("Successfully initialized OpenAI model.")
         except Exception as e: logger.critical(f"FATAL: Failed to initialize OpenAI model: {e}"); return
     else: # Gemini

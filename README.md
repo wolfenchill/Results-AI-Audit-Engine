@@ -78,11 +78,23 @@ print("Current working directory:", os.getcwd())
 # --------------------------------------------------------------------------
 
 Usage
-Add Your API Key: After running the setup in Colab, upload a file named API_KEY.txt containing your Gemini API key. The engine will not run without it.
+Add Your API Key:
+- Option A (OpenAI, recommended): create a `.env` file in the repo root with:
+  
+  OPENAI_API_KEY=sk-your-key-here
+  OPENAI_MODEL=gpt-5
+  RUN_LIMIT=0
 
-Execute the Engine: Run the following command in a new Colab cell:
+- Option B (Gemini): create `API_KEY.txt` containing your Gemini API key or set `GEMINI_API_KEY` in your environment.
 
-!python unified_audit_engine.py
+Execute the Engine:
+- OpenAI path (multi‑AI workflow):
+
+  python ManuscriptBuilderMultipleAI.py
+
+- Gemini-only audit engine:
+
+  python UnifiedAuditEngine.py
 
 Review the Output: The engine will process all runs defined in findings.json. Upon completion, three new files will be created in your project directory:
 

@@ -1,0 +1,77 @@
+{
+  "schema_name": "BiophysicalReviewRecord",
+  "schema_version": "1.0",
+  "review_metadata": {
+    "reviewer_role": "Senior computational biophysicist and AI data analyst",
+    "review_datetime_utc": "2025-09-21T00:00:00Z",
+    "project": "PHARMA Report \u2013 MECP2_WT_probe_FINAL",
+    "package_generated_utc": "2025-08-26 06:17:24",
+    "package_id": "MECP2_WT_probe_FINAL_20250826_061724",
+    "total_runs": 108,
+    "failures": 0,
+    "run_claim": "The system exhibits persistent structural heterogeneity and absence of a stable folded basin (intrinsically disordered behavior), with high final RMSD and broad Rg that are insensitive to substantial parameter changes.",
+    "scope": "Validation of RUN CLAIM using reported RMSD, Rg, and loss components across parameter sweeps and seeds; cross-referencing report, per-parameter aggregation, per-run raw entries, and the top trajectory placeholder.",
+    "data_sources": [
+      "MECP2_WT_probe_FINAL_report_20250826_061724.md",
+      "traj_MECP2_WT_probe_FINAL_Ct0p03_Elec0p05_HB12p0_Rama1p5_s11.pdb",
+      "MECP2_WT_probe_FINAL_by_param_20250826_061724.csv",
+      "MECP2_WT_probe_FINAL_raw_20250826_061724.csv"
+    ],
+    "notes": [
+      "All runs report the same final step (1499).",
+      "Energy component columns in raw CSV are largely empty except for E_contacts and total_loss, limiting decomposition of forces beyond contact contributions."
+    ]
+  },
+  "executive_summary": {
+    "narrative": "Across 108 successful runs, the lowest final RMSD is ~50.97 \u00c5 and the parameter-wide median is ~54.01 \u00b1 4.31 \u00c5, with no condition yielding a low-RMSD compact state. The radius of gyration spans broadly (min ~26.09 \u00c5, median ~33.08 \u00b1 9.88 \u00c5, up to ~40 \u00c5), indicating large-scale conformational dispersion. RMSD and Rg are largely insensitive to substantial variations in electrostatics, hydrogen bonding, Ramachandran weighting, and contact springs, and different seeds sample markedly different compactions while maintaining high RMSD\u2014hallmarks of an intrinsically disordered ensemble. Collectively, the system exhibits persistent structural heterogeneity and absence of a stable folded basin.",
+    "final_verdict": "CONFIRMED"
+  },
+  "PRE_COMPUTED_SUMMARY": {
+    "executive_summary": {
+      "narrative": "Across 108 successful runs, the lowest final RMSD is ~50.97 \u00c5 and the parameter-wide median is ~54.01 \u00b1 4.31 \u00c5, with no condition yielding a low-RMSD compact state. The radius of gyration spans broadly (min ~26.09 \u00c5, median ~33.08 \u00b1 9.88 \u00c5, up to ~40 \u00c5), indicating large-scale conformational dispersion. RMSD and Rg are largely insensitive to substantial variations in electrostatics, hydrogen bonding, Ramachandran weighting, and contact springs, and different seeds sample markedly different compactions while maintaining high RMSD\u2014hallmarks of an intrinsically disordered ensemble. Collectively, the system exhibits persistent structural heterogeneity and absence of a stable folded basin.",
+      "final_verdict": "CONFIRMED"
+    }
+  },
+  "artifact_analysis": [
+    {
+      "artifact_group": "MECP2_WT_probe_FINAL_report_20250826_061724.md",
+      "findings": [
+        "Metadata: Runs prepared = 108; Failures = 0.",
+        "Ground-truth sequence for chain A is long and highly Lys/Arg/Gly-rich with multiple low-complexity basic clusters (e.g., many K/R runs, G-rich stretches) and flexible motifs (poly-Gly, proline-rich and histidine tag segment 'HHHHHHH'), features commonly associated with intrinsic disorder.",
+        "Top-10 runs (lowest final RMSD) are all variants of the same seed/configuration family and report identical structural metrics: RMSD = 50.9682 \u00c5, Rg = 26.0947 \u00c5, total_loss = 1811.91.",
+        "Across the Top-10, large variations in parameters (electrostatics base 0.05\u20130.15, H-bond 12\u201314, Ramachandran 1.5\u20132.5) do not change RMSD or Rg, indicating structural insensitivity to these force-weight adjustments."
+      ],
+      "conclusion": "The report-level summary shows no condition achieves a low-RMSD compact state; RMSD remains ~51 \u00c5 even for the best run, and Rg only varies within a relatively broad range. The lack of sensitivity to parameter changes and the sequence\u2019s low-complexity composition support the RUN CLAIM that the system is intrinsically disordered and lacks a stable folded basin."
+    },
+    {
+      "artifact_group": "traj_MECP2_WT_probe_FINAL_Ct0p03_Elec0p05_HB12p0_Rama1p5_s11.pdb",
+      "findings": [
+        "The file exists as a Git LFS pointer (sha256:0e5da45d... size 6,912,753 bytes), corresponding to the best-scoring run listed in the report table.",
+        "Cross-referencing raw CSV for this patch_id at final step 1499: RMSD = 50.9682 \u00c5, Rg = 26.0947 \u00c5, phi_rms = 1.7467 rad, num_contacts = 5411, total_loss = 1811.91 (with k_contact_springs = 0.03, k_electrostatic_base = 0.05, k_hbond = 12.0, k_rama = 1.5, seed = 11).",
+        "Even the best (most compact) trajectory snapshot remains very far from the reference (RMSD ~51 \u00c5), indicating absence of convergence to a specific folded/native-like state."
+      ],
+      "conclusion": "The top trajectory\u2019s final structure is compacted relative to other seeds (Rg ~26 \u00c5) yet remains at extremely high RMSD, directly supporting the RUN CLAIM of persistent disorder without a stable folded basin."
+    },
+    {
+      "artifact_group": "MECP2_WT_probe_FINAL_by_param_20250826_061724.csv",
+      "findings": [
+        "Aggregate statistics are invariant across wide parameter variations: RMSD_median = 54.0135 \u00c5 (std = 4.3067 \u00c5), RMSD_min = 50.9682 \u00c5; Rg_median = 33.0786 \u00c5 (std = 9.8768 \u00c5), Rg_min = 26.0947 \u00c5.",
+        "Despite sweeping k_contact_springs (0.03, 0.05, 0.07), k_electrostatic_base (0.05\u20130.15), k_hbond (12\u201314), and k_rama (1.5\u20132.5), the RMSD and Rg statistics remain the same across rows, showing structural metrics are largely insensitive to these force-weight adjustments.",
+        "total_loss_median scales with k_contact_springs as expected (e.g., ~1950 at 0.03, ~3250 at 0.05, ~4550 at 0.07), confirming energetic scaling while structural observables remain unchanged."
+      ],
+      "conclusion": "Parameter-wide invariance of RMSD and Rg, coupled with expected energy scaling, supports that the ensemble is governed by broad, disordered states rather than a narrow folded minimum\u2014consistent with the RUN CLAIM."
+    },
+    {
+      "artifact_group": "MECP2_WT_probe_FINAL_raw_20250826_061724.csv",
+      "findings": [
+        "Per-run final records (step 1499) show two distinct seeds with markedly different compaction but uniformly high RMSD: seed 11 yields RMSD = 50.9682 \u00c5, Rg = 26.0947 \u00c5, num_contacts = 5411; seed 3 yields RMSD = 57.0588 \u00c5, Rg = 40.0625 \u00c5, num_contacts = 6156.",
+        "For a given seed, RMSD and Rg are identical across wide parameter changes (electrostatics, H-bond strength, Ramachandran weight, and contact-spring constants), demonstrating structural outcomes are seed-dominated rather than parameter-dominated.",
+        "total_loss scales linearly with k_contact_springs and with num_contacts: for seed 11, total_loss ~1811.91 (k=0.03), ~3019.84 (k=0.05), ~4227.77 (k=0.07); for seed 3, ~2088.11 (k=0.03), ~3480.17 (k=0.05), ~4872.21 (k=0.07), matching expected proportionality without changing structural metrics.",
+        "phi_rms values are similar between seeds (seed 11 ~1.7467 rad; seed 3 ~1.7795 rad), offering no evidence of stabilized torsional states.",
+        "All runs terminate at the same step (1499), and other energetic components are blank, indicating contact energy dominates the reported loss while structural measurements remain insensitive."
+      ],
+      "conclusion": "Raw per-run evidence shows seeds sample different compaction levels yet all maintain very high RMSD, and structural metrics are unaffected by broad parameter sweeps. This directly supports the RUN CLAIM of persistent heterogeneity and absence of a stable folded basin."
+    }
+  ],
+  "synthesis_and_recommendation": "All artifacts consistently indicate an intrinsically disordered ensemble: best final RMSD ~50.97 \u00c5, median ~54.01 \u00b1 4.31 \u00c5; Rg spans ~26\u201340 \u00c5 with parameter-wide insensitivity. Seeds, not force-weight tuning, determine compaction level, and no run approaches a folded-like basin. Recommendations: (1) expand seed count and replicate lengths to further characterize ensemble variability; (2) extend simulation/optimization steps beyond 1499 and consider temperature or biasing schemes (e.g., replica exchange or mild compaction restraints) to test for hidden basins; (3) compute time-resolved secondary-structure and contact-map ensembles to quantify transient ordering; (4) validate RMSD reference choice and consider alternative similarity metrics (e.g., TM-score, contact overlap) suitable for IDPs; (5) if folding is desired, introduce sequence-specific stabilizing restraints or experimental integrative data (e.g., SAXS/RDCs) to bias toward verifiable conformers. Overall verdict: CONFIRMED."
+}

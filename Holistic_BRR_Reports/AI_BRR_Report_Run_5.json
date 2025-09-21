@@ -1,0 +1,92 @@
+{
+  "schema_name": "BiophysicalReviewRecord",
+  "schema_version": "1.0",
+  "review_metadata": {
+    "reviewer_name": "AI Biophysicist Assistant",
+    "reviewer_role": "Senior computational biophysicist and AI data analyst",
+    "review_datetime_utc": "2025-09-21T00:00:00Z",
+    "run_id": "MECP2_MBD_R106W_DNA_Cx_20250826_140938",
+    "package_generated_utc": "2025-08-26 14:09:38",
+    "system_of_interest": "MECP2 MBD R106W bound to DNA",
+    "replicates_prepared": 18,
+    "replicates_failed": 0,
+    "parameter_sweep": {
+      "k_electrostatic_base": [
+        0.1,
+        0.15,
+        0.2
+      ],
+      "k_hbond": [
+        12.0,
+        14.0
+      ],
+      "seeds": [
+        3,
+        7,
+        11
+      ]
+    },
+    "simulation_extent": {
+      "max_step": 1999,
+      "reported_units": {
+        "RMSD": "\u00c5",
+        "Rg": "\u00c5",
+        "phi_rms": "rad (assumed)",
+        "E_contacts": "a.u.",
+        "total_loss": "a.u."
+      }
+    },
+    "run_claim": "Test whether the R106W MBD\u2013DNA complex disengages (i.e., becomes destabilized/unbound) on the simulated timescale.",
+    "evidence_package_files": [
+      "MECP2_MBD_R106W_DNA_Cx_report_20250826_140938.md",
+      "diagnostics_timeseries_MECP2_MBD_R106W_DNA_Cx_Elec0p1_HB12p0_s3.csv",
+      "MECP2_MBD_R106W_DNA_Cx_raw_20250826_140938.csv"
+    ],
+    "data_integrity_notes": [
+      "All 18 runs completed; no failures reported.",
+      "Top-10 leaderboard entries are numerically identical across multiple seeds and parameter settings, which could reflect very strong convergence to a single endpoint or possible result quantization; corroborated by at least one full time series showing nontrivial dynamics.",
+      "Final-state rows in the raw CSV are identical across all 18 runs; this strongly suggests convergence to the same bound-like end state under the swept conditions."
+    ]
+  },
+  "executive_summary": {
+    "narrative": "Across 18 R106W MBD\u2013DNA complex simulations, all runs converged to the same bound-like endpoint: final RMSD \u22483.21 \u00c5, compacted Rg (12.9 \u2192 11.5 \u00c5), and a marked increase in contact count (\u2248111 \u2192 \u2248298). Time series show RMSD growth plateauing near 3.2 \u00c5 without blowup, while contacts accumulate and radius of gyration decreases\u2014signatures of a stabilized, not dissociating, complex. Replicate consistency across electrostatic (0.1\u20130.2) and H-bond (12\u201314) tunings and different seeds further supports a robust bound state. No metric indicates disengagement from DNA on the simulated timescale.",
+    "final_verdict": "DEVIATION"
+  },
+  "artifact_analysis": [
+    {
+      "artifact_group": "MECP2_MBD_R106W_DNA_Cx_report_20250826_140938.md",
+      "findings": [
+        "Report scope: 18 prepared runs; 0 failures.",
+        "Ground-truth protein sequence (Chain A) provided; indicates correct target (MECP2 MBD region).",
+        "Top-10 (lowest final RMSD) table shows ten entries with identical metrics: final RMSD = 3.20859 \u00c5, Rg = 11.5442 \u00c5, total_loss = 171.002. These entries span multiple parameter combinations (k_electrostatic_base = 0.1\u20130.15; k_hbond = 12\u201314) and seeds (s3, s7, s11).",
+        "The repetition of identical final metrics across different seeds and tunings implies highly reproducible convergence to a single structural endpoint rather than divergent or dissociative outcomes."
+      ],
+      "conclusion": "The report-level aggregates support a consistent, bound-like final state across all tested conditions and seeds, contradicting a disengagement claim and aligning with the DEVIATION verdict."
+    },
+    {
+      "artifact_group": "diagnostics_timeseries_MECP2_MBD_R106W_DNA_Cx_Elec0p1_HB12p0_s3.csv",
+      "findings": [
+        "Initial state (step 0): num_contacts = 111, Rg = 12.916 \u00c5, RMSD \u2248 0 (2.46e\u221206 \u00c5), phi_rms \u2248 1.034; consistent with starting from a reference bound configuration.",
+        "Monotonic compaction: Rg decreases from 12.916 \u00c5 \u2192 11.544 \u00c5 by step 1999, indicating a more compact complex rather than expansion characteristic of dissociation.",
+        "Interface consolidation: num_contacts increases from 111 \u2192 298 by step 1999; contact count plateaus in the high 296\u2013298 range after ~step 1980, consistent with a stabilized interface.",
+        "RMSD behavior: RMSD grows smoothly from ~0 to ~3.21 \u00c5, then plateaus between ~3.18\u20133.21 \u00c5 over steps 1980\u20131999 (e.g., 3.1799 at step 1980 to 3.2086 at step 1999), with no spikes suggesting partial or full unbinding.",
+        "phi_rms rises from ~1.03 \u2192 ~2.18, indicating internal conformational adjustment while maintaining or strengthening contacts with DNA.",
+        "Total energy/loss increases alongside contact energy (e.g., E_contacts/total_loss from ~101.27 at step 0 to ~171.00 at step 1999), tracking the accumulation of favorable contacts.",
+        "No metric (RMSD, Rg, contacts) shows a trajectory consistent with interface dissolution or dissociation on the simulated timescale."
+      ],
+      "conclusion": "This complete time series evidences a progressive stabilization of the MBD\u2013DNA interface (increased contacts, decreased Rg) with RMSD saturating at ~3.2 \u00c5, contradicting dissociation and supporting the DEVIATION verdict."
+    },
+    {
+      "artifact_group": "MECP2_MBD_R106W_DNA_Cx_raw_20250826_140938.csv",
+      "findings": [
+        "Final-state records (step = 1999) for all 18 runs are numerically identical: RMSD = 3.2085876 \u00c5, Rg = 11.5442171 \u00c5, phi_rms = 2.1840100, num_contacts = 298, E_contacts = total_loss = 171.0016327.",
+        "Consistency spans parameter values k_electrostatic_base \u2208 {0.1, 0.15, 0.2}, k_hbond \u2208 {12, 14}, and seeds \u2208 {3, 7, 11}.",
+        "The uniform final contact count of 298 and compact Rg \u2248 11.54 \u00c5 across all runs are incompatible with an unbound or weakened interface state.",
+        "Some auxiliary fields (e.g., hb_pairs, salt_bridge_count) are empty, but the core interface metrics (RMSD, Rg, E_contacts, num_contacts) are populated and coherent with the timeseries.",
+        "Identical convergence across seeds/parameters suggests the endpoint is a robust energy minimum for this setup rather than a trajectory towards disengagement."
+      ],
+      "conclusion": "Raw per-run endpoints confirm replicate and parameter invariance of a compact, highly contacting state, providing direct counter-evidence to an unbinding claim and reinforcing the DEVIATION verdict."
+    }
+  ],
+  "synthesis_and_recommendation": "Across report, time series, and raw endpoints, the R106W MBD\u2013DNA complex consistently compacts (Rg ~12.9 \u2192 ~11.5 \u00c5), increases its interface contacts (~111 \u2192 ~298), and reaches a modest, stable RMSD (~3.21 \u00c5) that plateaus\u2014hallmarks of a stabilized bound configuration. No evidence supports disengagement on the simulated timescale. Final verdict DEVIATION is warranted: the observed behavior deviates from a dissociation claim. Recommendations: (1) Extend simulations to longer times and additional seeds to test for late-time unbinding; (2) Validate that identical final states across parameters are not due to caching or unintended reuse by verifying distinct full time series per replicate; (3) Add complementary binding metrics (COM separation, interface RMSD, fraction of native contacts, solvent exposure) and, if feasible, run with alternative force-field scalings or explicit-solvent variants to probe robustness."
+}

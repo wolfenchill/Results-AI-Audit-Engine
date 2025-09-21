@@ -1,0 +1,81 @@
+{
+  "schema_name": "BiophysicalReviewRecord",
+  "schema_version": "1.0",
+  "review_metadata": {
+    "project_name": "MECP2_MBD_R106W_DNA_Electrostatics/Ionic-Strength Tuning Sweep",
+    "reviewer_role": "Senior computational biophysicist and AI data analyst",
+    "review_datetime_utc": "2025-09-21T00:00:00Z",
+    "run_generated_timestamp": "2025-08-26 15:29:44",
+    "run_claim": "Electrostatic/ionic-strength tuning improves the R106W seating of MECP2 MBD on DNA.",
+    "artifacts_reviewed": [
+      "MECP2_MBD_R106W_DNA_ElecT_report_20250826_152944.md",
+      "diagnostics_timeseries_MECP2_MBD_R106W_DNA_ElecT_ionic_strength_M0p05_Elec0p1_s3.csv",
+      "MECP2_MBD_R106W_DNA_ElecT_raw_20250826_152944.csv"
+    ],
+    "data_completeness_summary": {
+      "runs_prepared_reported": 36,
+      "failures_reported": 0,
+      "runs_with_terminal_metrics_detected": 28,
+      "runs_missing_terminal_metrics_detected": 8,
+      "notes": "Despite 'Failures: 0' in the report, 8/36 configurations in the raw CSV have empty terminal metrics."
+    },
+    "quality_flags": {
+      "duplicates_detected": true,
+      "parameter_insensitivity": true,
+      "missing_metrics": true,
+      "loss_equals_contacts_only": true,
+      "no_baseline_or_control": true
+    },
+    "key_endpoint_consensus": {
+      "RMSD_A": 3.208587646484375,
+      "Rg_A": 11.544217109680176,
+      "E_contacts": 171.0016326904297,
+      "num_contacts": 298,
+      "comment": "Identical endpoints across all recorded successful runs regardless of ionic strength (0.05\u20130.15 M), electrostatic scaling (0.1\u20130.3), or seed (3,7,11)."
+    }
+  },
+  "executive_summary": {
+    "narrative": "Across 36 electrostatic/ionic-strength tunings for MECP2 MBD R106W on DNA, all reported successful runs converge to an indistinguishable final state: RMSD \u2248 3.2086 \u00c5, Rg \u2248 11.544 \u00c5, E_contacts \u2248 171, num_contacts \u2248 298, irrespective of ionic strength (0.05\u20130.15 M), electrostatics scaling (0.1\u20130.3), or seed. The top-10 table duplicates this same solution, and the representative timeseries shows monotonic convergence to that common endpoint. Several configurations have missing outputs, further limiting comparisons, and no seating-specific or baseline benchmarks are provided. Collectively, the data exhibit parameter insensitivity rather than identification of improved regimes, suggesting either ineffective tuning application or a model dominated by contact terms. The evidence does not demonstrate improved R106W seating under any tuning regime.",
+    "final_verdict": "DEVIATION"
+  },
+  "artifact_analysis": [
+    {
+      "artifact_group": "MECP2_MBD_R106W_DNA_ElecT_report_20250826_152944.md",
+      "findings": [
+        "Report timestamp: 2025-08-26 15:29:44; Runs prepared: 36; Failures: 0.",
+        "Top-10 table lists 10 entries that are numerically identical (RMSD = 3.20859 \u00c5, Rg = 11.5442 \u00c5, total_loss = 171.002) across different ionic strengths (0.05, 0.10, 0.15 M), electrostatics scalings (0.1\u20130.15 shown), and seeds (3,7,11).",
+        "The identical top-10 indicates convergence to a single solution regardless of tuning, i.e., parameter insensitivity.",
+        "The report\u2019s 'Failures: 0' conflicts with the raw CSV, which contains 8/36 configurations with missing terminal metrics.",
+        "No baseline (e.g., untuned R106W, wild-type MECP2 MBD) or seating-specific metrics are presented; only global RMSD/Rg/contact-derived loss are shown.",
+        "The 'Data Files Generated' section is truncated/empty in the snippet, limiting traceability."
+      ],
+      "conclusion": "The report evidences a single convergent endpoint replicated across tunings and seeds, without controls or seating-specific readouts. It does not substantiate improved R106W seating under electrostatic/ionic-strength tuning and is inconsistent with underlying data completeness."
+    },
+    {
+      "artifact_group": "diagnostics_timeseries_MECP2_MBD_R106W_DNA_ElecT_ionic_strength_M0p05_Elec0p1_s3.csv",
+      "findings": [
+        "Timeseries shows monotonic approach to a fixed endpoint: final RMSD = 3.20859 \u00c5 and Rg = 11.544 \u00c5 at step 1999; values exactly match the report/raw CSV.",
+        "RMSD increases from ~0 to ~3.21 \u00c5, while Rg decreases from ~12.916 to ~11.544 \u00c5, indicating compaction accompanied by deviation from the initial/reference pose.",
+        "num_contacts rises from 111 to 298; E_contacts increases from ~101.27 to ~171.00, mirroring total_loss at every step.",
+        "total_loss equals E_contacts at all recorded points, implying the objective is dominated by (or restricted to) contact formation; other energy terms are absent.",
+        "phi_rms increases from ~1.034 to ~2.184, consistent with a deterministic, smooth convergence trajectory (low/no stochastic noise observed).",
+        "No per-step electrostatic term, salt-bridge counts, or screening diagnostics are present; thus, the effect of electrostatic tuning cannot be directly evaluated from this trace.",
+        "Endpoint parity with other runs suggests the timeseries is representative of a global attractor independent of electrostatic scaling and ionic strength."
+      ],
+      "conclusion": "The trajectory converges deterministically to the shared endpoint via increasing contacts and compaction, with total_loss identical to E_contacts. Absence of electrostatic diagnostics and the contact-only loss behavior contradict the claim that electrostatic/ionic-strength tuning influenced seating."
+    },
+    {
+      "artifact_group": "MECP2_MBD_R106W_DNA_ElecT_raw_20250826_152944.csv",
+      "findings": [
+        "All non-empty terminal rows are numerically identical: RMSD = 3.2085876465 \u00c5, Rg = 11.5442171097 \u00c5, phi_rms = 2.1840100288, E_contacts = 171.0016326904, num_contacts = 298, total_loss = 171.0016326904.",
+        "Identical endpoints occur across electrostatic base scalars 0.1, 0.2, 0.3 and ionic strengths 0.05, 0.10, 0.15 M; seeds 3, 7, 11 show no variance.",
+        "8/36 configurations have all main metric fields empty (e.g., most Elec0p15 cases except M0p1_Elec0p15_s11), despite parameters/seed being populated.",
+        "Physics-detail columns (E_steric, E_elec, E_hb, E_rama, E_torsion, hb_pairs, salt_bridge_count) are blank for every run, preventing verification that electrostatics were computed or weighted.",
+        "total_loss duplicates E_contacts exactly, indicating loss aggregation excluded other terms, which would nullify the intended electrostatic tuning effects.",
+        "The lone populated Elec0p15 entry (M0p1_Elec0p15_s11) shares the same endpoint, further reinforcing parameter insensitivity."
+      ],
+      "conclusion": "The raw dataset exhibits zero variance across tunings and widespread absence of physics-term outputs. Together with total_loss = E_contacts, this shows the sweep neither applied nor reflected electrostatic/ionic-strength differences. The data do not support the RUN CLAIM."
+    }
+  ],
+  "synthesis_and_recommendation": "Synthesis: All evidence converges on a single contact-dominated endpoint that is invariant to electrostatic scaling (0.1\u20130.3), ionic strength (0.05\u20130.15 M), and seed. Multiple configurations lack outputs, and physics-term channels (including E_elec) are entirely blank. The observed total_loss equals E_contacts at all times, which would inherently mask any electrostatics effect. Conclusion aligns with the Executive Summary: DEVIATION from the claimed improvement of R106W seating via electrostatic/ionic-strength tuning. Recommendations: (1) Correct loss aggregation to include and log all weighted energy terms (E_elec, E_steric, E_hb, E_rama, E_torsion); record per-step and terminal contributions. (2) Verify parameter plumbing: emit the actual Coulombic scaling, dielectric model, Debye screening length/PME parameters per run; add asserts that k_electrostatic_base is consumed in the kernel. (3) Restore completeness: fix export, rerun the 8 missing configurations, and add an explicit run-status column. (4) Add controls and seating metrics: include an untuned R106W baseline, wild-type MECP2 MBD, and seating-specific measures (interface register/CM offsets, native-contact fraction to DNA). (5) Quantify variability: run \u22655 seeds per setting, report mean\u00b1CI, and provide comparative statistics across tunings. (6) Sanity checks: ensure RMSD definition and reference are appropriate (RMSD increasing suggests moving away from the initial pose), and cross-validate with alternative scoring (e.g., electrostatic surface complementarity)."
+}

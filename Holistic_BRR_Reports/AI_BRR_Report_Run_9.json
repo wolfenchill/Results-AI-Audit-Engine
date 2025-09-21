@@ -1,0 +1,60 @@
+{
+  "schema_name": "BiophysicalReviewRecord",
+  "schema_version": "1.0",
+  "review_metadata": {
+    "reviewer_name": "AI Reviewer",
+    "reviewer_role": "Senior computational biophysicist and AI data analyst",
+    "review_date_utc": "2025-09-21T00:00:00Z",
+    "run_system": "PHARMA \u2013 MECP2_MBD_WT_DNA_InterfaceAnneal",
+    "run_id": "MECP2_MBD_WT_DNA_IA_20250826_201316",
+    "run_timestamp_local": "2025-08-26 20:13:16",
+    "subject_complex": "WT MECP2 MBD bound to DNA",
+    "run_claim": "Interface-focused anneal with progressively strengthened H-bond and contact biases preserves the stability of the WT MECP2 MBD\u2013DNA complex without dissociation.",
+    "data_sources": [
+      "MECP2_MBD_WT_DNA_IA_report_20250826_201316.md",
+      "diagnostics_timeseries_MECP2_MBD_WT_DNA_IA_protocol_events_step_0_physicspk_hbond_10p0_physicspk_contact_sp_98d07168.csv",
+      "MECP2_MBD_WT_DNA_IA_raw_20250826_201316.csv"
+    ],
+    "assumptions_and_notes": [
+      "RMSD and Rg are reported in angstroms.",
+      "Total loss is a unitless composite; increases are expected as interface biases ramp.",
+      "Absence of populated per-term energies and contact counts limits direct interface contact verification."
+    ]
+  },
+  "executive_summary": {
+    "narrative": "Three interface-anneal runs on the WT MECP2 MBD\u2013DNA complex executed without failures while progressively strengthening H-bond and contact terms. The trajectory shows a smooth, monotonic drift to a modest final RMSD (~3.51 \u00c5) with no spikes or divergence across schedules, and a steady Rg contraction (~12.92 to ~11.40 \u00c5), indicative of compaction/relaxation rather than dissociation. Total loss increased as biases engaged but without instability. Although explicit interface contact metrics are absent, the low-to-moderate RMSD, stable plateauing behavior, and consistent outcomes across runs collectively support that the interface-focused anneal did not disrupt the stable WT complex.",
+    "final_verdict": "CONFIRMED"
+  },
+  "artifact_analysis": [
+    {
+      "artifact_group": "MECP2_MBD_WT_DNA_IA_report_20250826_201316.md",
+      "findings": [
+        "Report metadata indicates Runs prepared: 3 and Failures: 0, evidencing clean execution without crashes or early terminations.",
+        "Top-ranked entries list identical final metrics across anneal schedule checkpoints (step 0, 400, 800) for seed s11: RMSD 3.50721 \u00c5, Rg 11.4016 \u00c5, total_loss 107.05, indicating convergence to the same endpoint irrespective of bias stage.",
+        "No high-RMSD or anomalous entries appear in the presented Top 10 table; the modest final RMSD is consistent with a retained bound state rather than dissociation."
+      ],
+      "conclusion": "Supports the RUN CLAIM: the protocol executed stably across three prepared runs with no failures, and the identical final metrics across schedule checkpoints show reproducible, stable outcomes consistent with a preserved complex."
+    },
+    {
+      "artifact_group": "diagnostics_timeseries_MECP2_MBD_WT_DNA_IA_protocol_events_step_0_physicspk_hbond_10p0_physicspk_contact_sp_98d07168.csv",
+      "findings": [
+        "Initial frame (step 0) shows RMSD \u2248 2.46e-06 \u00c5 and Rg \u2248 12.9162 \u00c5 with total_loss \u2248 60.76, consistent with starting from the reference pose and relaxed initial compactness.",
+        "Across the trajectory, RMSD increases smoothly and monotonically without spikes, reaching ~3.507 \u00c5 by step 2199, indicative of modest rearrangement rather than disengagement.",
+        "Radius of gyration decreases steadily from ~12.9162 \u00c5 to ~11.4016 \u00c5 by step 2199, consistent with compaction/relaxation of the complex rather than expansion or separation.",
+        "Total_loss rises as interface biases engage (60.76 up to ~109.43 around step ~2182) and then gently relaxes to ~107.05 at the end; no abrupt discontinuities, NaNs, or instability signatures are evident.",
+        "Late-trajectory slice (steps 2180\u20132199) confirms continued smooth trends: RMSD from 3.479 to 3.507 \u00c5 and Rg from 11.415 to 11.402 \u00c5, exhibiting well-behaved plateauing behavior."
+      ],
+      "conclusion": "Supports the RUN CLAIM: the monotonic drift to a modest RMSD with concurrent Rg contraction and stable loss profile demonstrates a controlled interface anneal consistent with maintained binding and no dissociation."
+    },
+    {
+      "artifact_group": "MECP2_MBD_WT_DNA_IA_raw_20250826_201316.csv",
+      "findings": [
+        "Three patch_ids corresponding to anneal schedule checkpoints (step 0: hbond 10.0, contact_springs 0.03; step 400: hbond 12.0, contact_springs 0.05; step 800: hbond 14.0, contact_springs 0.06) all report identical final step (2199) metrics with the same seed (11): RMSD 3.50721 \u00c5, Rg 11.40163 \u00c5, total_loss 107.05.",
+        "Per-term energy and interface metrics fields (E_steric, E_elec, E_hb, E_contacts, hb_pairs, num_contacts, salt_bridge_count) are unpopulated, limiting direct quantification of interface-specific interactions.",
+        "Consistency across schedule checkpoints in the final pose metrics suggests that progressive strengthening of H-bond/contact biases did not introduce divergence or instability."
+      ],
+      "conclusion": "Supports the RUN CLAIM with a noted evidence gap: final structural metrics are consistent and stable across schedule stages, but missing per-term energies and explicit contact counts preclude direct verification of interface contact enrichment."
+    }
+  ],
+  "synthesis_and_recommendation": "All three artifacts concur: execution was stable (no failures), the trajectory shows smooth, monotonic behavior to a modest final RMSD (~3.51 \u00c5) with steady Rg contraction (~12.92 to ~11.40 \u00c5), and identical final metrics are obtained across anneal schedule checkpoints. These collectively confirm that the interface-focused anneal preserved the WT MECP2 MBD\u2013DNA complex without dissociation. Evidence limitations include absent per-term energy and contact metrics. Recommended next steps: (1) enable logging of E_contacts, E_hb, hb_pairs, num_contacts, and salt_bridge_count to quantify interface engagement; (2) compute interface-specific metrics (interface RMSD, fraction of native contacts Q, protein\u2013DNA COM distance, buried surface area) over time; (3) replicate with additional seeds to assess variability; (4) include a negative control (scrambled contact map or weakened biases) to benchmark sensitivity; (5) extend runtime or perform post-anneal unbiased relaxation to verify persistence of the compact, bound state."
+}

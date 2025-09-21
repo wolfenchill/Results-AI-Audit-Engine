@@ -1,0 +1,72 @@
+{
+  "schema_name": "BiophysicalReviewRecord",
+  "schema_version": "1.0",
+  "review_metadata": {
+    "review_id": "BRR_MECP2_MBD_R106W_DNA_PAC_2025-08-26_to_2025-09-21",
+    "review_date_utc": "2025-09-21",
+    "analyst_role": "Senior computational biophysicist and AI data analyst",
+    "run_system": "Post-Anneal Challenge (PAC)",
+    "entity": "MECP2_MBD_R106W_DNA (MBD R106W mutant bound to DNA)",
+    "data_generation_timestamp_utc": "2025-08-26 20:54:47",
+    "data_sources": [
+      "MECP2_MBD_R106W_DNA_PAC_report_20250826_205447.md",
+      "diagnostics_timeseries_MECP2_MBD_R106W_DNA_PAC_protocol_events_step_0_physicspk_hbond_10p0_physicspk_contac_2266c2f1.csv",
+      "MECP2_MBD_R106W_DNA_PAC_raw_20250826_205447.csv"
+    ],
+    "run_claim": "Under the PAC perturbation schedule, the rescued MECP2 MBD R106W\u2013DNA complex remains assembled and stable (robust) across protocol events and replicates.",
+    "methods_summary": "Programmatic parsing and cross-verification of tabular metrics; trajectory endpoint consistency checks across artifacts; trend analysis of RMSD/Rg/total_loss; verification of seeds and patch identifiers; assessment of data completeness for interfacial metrics.",
+    "quality_flags": {
+      "replicate_non_independence": true,
+      "duplicate_entries_detected": true,
+      "missing_key_interface_metrics": true,
+      "timeseries_partial_coverage": true
+    },
+    "limitations": [
+      "All five reported runs map to the same seed (s7), providing no independent replicate support.",
+      "Interface integrity metrics (hb_pairs, num_contacts, salt_bridge_count) and energy decompositions are missing in the raw CSV.",
+      "Only one diagnostics timeseries (for step_0 event) is present; other event stages lack timeseries.",
+      "Potential data-pipeline duplication or collation issue across PAC event stages."
+    ]
+  },
+  "executive_summary": {
+    "narrative": "Post-anneal challenge (PAC) shows a single trajectory (seed s7) converging smoothly and stably: RMSD rises from ~0 to a plateau at 3.507 \u00c5 over the final 20 steps, with Rg compacting from 12.92 to 11.40 \u00c5 and no run failures. Identical final metrics across all PAC event stages suggest the rescued R106W complex remained assembled under the applied perturbations within this trajectory. However, all five reported runs map to the same seed/data (duplicated entries in the report and raw CSV), providing no independent replicate support. Key interface metrics (hb_pairs, num_contacts, salt_bridge_count) are missing, limiting assessment of interaction integrity. Thus, the data are consistent with robustness in this single path but are insufficient to confirm it across replicates.",
+    "final_verdict": "INDETERMINATE"
+  },
+  "artifact_analysis": [
+    {
+      "artifact_group": "MECP2_MBD_R106W_DNA_PAC_report_20250826_205447.md",
+      "findings": [
+        "Header indicates Runs prepared: 5 and Failures: 0, implying all prepared runs completed without hard errors.",
+        "Top-10 table lists five entries corresponding to PAC event stages (steps 0, 400, 800, 1400, 1600), all labeled with seed s7.",
+        "All listed entries report identical final metrics: RMSD = 3.50721 \u00c5, Rg = 11.4016 \u00c5, total_loss = 107.05.",
+        "No additional interface integrity metrics are presented in the report (e.g., hydrogen-bond pairs, contact counts, salt bridges).",
+        "The lack of diversity in seeds within the Top-10 suggests duplication rather than independent replicates; the table provides no evidence for cross-replicate robustness."
+      ],
+      "conclusion": "The report supports that one execution (seed s7) completed without failure and achieved a compact, moderate-deviation endpoint. However, identical final metrics across five PAC event stages and exclusive presence of seed s7 indicate duplicated entries and no independent replicate evidence. This partially supports the run claim for a single path but does not substantiate robustness across replicates or stages."
+    },
+    {
+      "artifact_group": "diagnostics_timeseries_MECP2_MBD_R106W_DNA_PAC_protocol_events_step_0_physicspk_hbond_10p0_physicspk_contac_2266c2f1.csv",
+      "findings": [
+        "Timeseries spans steps 0 to 2199 for the step_0 event: RMSD starts near 0 (2.46e-06 \u00c5) and rises smoothly to 3.50721 \u00c5 at step 2199.",
+        "Radius of gyration (Rg) compacts from 12.9162 \u00c5 at step 0 to 11.4016 \u00c5 at step 2199, consistent with a stabilized bound complex.",
+        "Over the final 20 steps (2180 to 2199), RMSD increases modestly from 3.4794 to 3.5072 \u00c5 (~0.028 \u00c5 total), and Rg decreases by ~0.013 \u00c5, indicating approach to a plateau without signs of instability.",
+        "Total_loss increases from ~60.76 to ~107.05 across the trajectory, with minor non-monotonic fluctuations near steps 2182\u20132187, but no spikes indicative of catastrophic events.",
+        "Final step metrics (RMSD 3.50721 \u00c5, Rg 11.40163 \u00c5, total_loss 107.05) match the report and raw CSV endpoint values to within rounding, confirming cross-artifact consistency for this event.",
+        "Only the step_0 event has a provided timeseries; there are no analogous timeseries for other PAC event stages, limiting dynamic assessment across the perturbation schedule."
+      ],
+      "conclusion": "The timeseries provides clear evidence that the single observed trajectory (seed s7, step_0 event) converged smoothly and remained compact, consistent with the complex staying assembled under the applied conditions for this path. However, absent timeseries for other PAC stages and lack of replicate trajectories prevent generalization; thus it supports the claim only for one trajectory and one event stage."
+    },
+    {
+      "artifact_group": "MECP2_MBD_R106W_DNA_PAC_raw_20250826_205447.csv",
+      "findings": [
+        "Five rows correspond to PAC event stages at steps 0, 400, 800, 1400, and 1600; all rows are labeled with seed = 7 and final step = 2199.",
+        "All five rows contain identical endpoint metrics: RMSD = 3.5072100162506104 \u00c5, Rg = 11.401633262634276 \u00c5, total_loss = 107.0500259399414.",
+        "Columns for phi_rms, E_steric, E_elec, E_hb, E_rama, E_contacts, E_torsion, hb_pairs, num_contacts, and salt_bridge_count are empty for all rows, removing critical interface and energetic context.",
+        "Patch identifiers encode varying PAC parameters (e.g., physicspk_hbond 8p0\u201314p0; physicspk_contact_springs 0p02\u20130p06), but identical metrics across rows suggest a collation/duplication issue rather than distinct runs.",
+        "Endpoint metrics exactly match the report and the step_0 timeseries final values, reinforcing that all entries likely point to the same underlying trajectory."
+      ],
+      "conclusion": "While the raw CSV confirms a stable endpoint for a single trajectory (s7), it simultaneously demonstrates a lack of independent replicates and missing interfacial/energetic metrics. The duplication across distinct PAC event labels undermines evidence for robustness across stages. Net effect: insufficient evidence to validate the run claim beyond a single path; data pipeline issues are likely."
+    }
+  ],
+  "synthesis_and_recommendation": "Across artifacts, all evidence converges on a single s7 trajectory that compacts (Rg ~12.92 \u00c5 to 11.40 \u00c5) and reaches a modest, stable RMSD (~3.507 \u00c5) without failures, consistent with preserved assembly along that path. However, all five reported runs are duplicates of this trajectory, and key interface metrics (hb_pairs, num_contacts, salt_bridge_count) and energy decompositions are missing. Therefore, the claim of robustness across PAC perturbations and replicates is not substantiated. Recommendations: (1) Rerun with at least 3\u20135 genuinely independent seeds (verify distinct seeds in outputs) and ensure per-event timeseries are saved for each trajectory; (2) Fix the data collation to prevent duplication across PAC stages; (3) Record and report interface integrity metrics (hb_pairs, num_contacts, salt_bridge_count) and energy components (E_elec, E_hb, E_contacts) at both timeseries and endpoints; (4) Extend simulations until RMSD slope over the last 50\u2013100 steps is statistically indistinguishable from zero; (5) Add QA checks that fail the report if fewer than N independent seeds or if key columns are blank; (6) Optionally compute additional stability indicators (fraction of native contacts Q, buried surface area, interfacial RMSD) to strengthen the robustness assessment."
+}

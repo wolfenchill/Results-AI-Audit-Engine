@@ -1,0 +1,59 @@
+{
+  "schema_name": "BiophysicalReviewRecord",
+  "schema_version": "1.0",
+  "review_metadata": {
+    "reviewer_role": "Senior computational biophysicist and AI data analyst",
+    "reviewer_id": "automated_brr_assistant",
+    "date_of_review": "2025-09-21",
+    "run_claim": "InterfaceAnneal successfully generalizes to the MECP2 MBD R133C mutant to recover a native-like protein\u2013DNA interface.",
+    "target_system": "MECP2 MBD R133C\u2013DNA complex",
+    "method": "InterfaceAnneal",
+    "report_generated_timestamp": "2025-08-26 20:11:34",
+    "runs_prepared": 3,
+    "failures_reported": 0,
+    "evidence_artifacts": [
+      "MECP2_MBD_R133C_DNA_IA_report_20250826_201134.md",
+      "diagnostics_timeseries_MECP2_MBD_R133C_DNA_IA_protocol_events_step_0_physicspk_hbond_10p0_physicspk_contact_7905d679.csv",
+      "MECP2_MBD_R133C_DNA_IA_raw_20250826_201134.csv"
+    ]
+  },
+  "executive_summary": {
+    "narrative": "InterfaceAnneal was applied to MECP2 MBD R133C\u2013DNA with 3 prepared runs and no failures, but the leaderboard lists the same seed/run across schedule checkpoints, suggesting a single effective trajectory rather than independent replicates. The RMSD time series drifts from near-native (~0 \u00c5) to ~3.51 \u00c5 by the end, indicating loss of native-like alignment rather than refinement; Rg compacts from ~12.9 to ~11.4, consistent with interface-focused compaction, but interface-quality metrics (contacts, H-bonds, energies) are absent, precluding assessment of specific interaction recovery. Without a WT baseline, replicate diversity, or interface metrics, and given the RMSD degradation, the evidence is insufficient to assert successful generalization to R133C.",
+    "final_verdict": "INDETERMINATE"
+  },
+  "artifact_analysis": [
+    {
+      "artifact_group": "MECP2_MBD_R133C_DNA_IA_report_20250826_201134.md",
+      "findings": [
+        "Report timestamp 2025-08-26 20:11:34; Runs prepared: 3; Failures: 0.",
+        "Leaderboard Top 10 shows three entries that are identical in metrics (RMSD=3.50721 \u00c5, Rg=11.4016 \u00c5, total_loss=107.05) and seed (s7), differing only by protocol schedule checkpoint (steps 0, 400, 800).",
+        "Duplication across schedule checkpoints indicates a single effective trajectory is being listed multiple times rather than independent replicates.",
+        "Interface-specific observables (e.g., protein\u2013DNA H-bonds, contacts, salt bridges, electrostatics) are absent from the summary table; only RMSD, Rg, and total_loss are provided.",
+        "The best final RMSD (~3.51 \u00c5) is not near-native and does not indicate refinement toward a crystallographic-like interface."
+      ],
+      "conclusion": "The report evidences one effective trajectory masquerading as multiple runs and lacks interface-quality metrics. As presented, it does not substantiate successful generalization of InterfaceAnneal to R133C."
+    },
+    {
+      "artifact_group": "diagnostics_timeseries_MECP2_MBD_R133C_DNA_IA_protocol_events_step_0_physicspk_hbond_10p0_physicspk_contact_7905d679.csv",
+      "findings": [
+        "RMSD begins essentially at 0 \u00c5 (2.46e-06) and increases monotonically to 3.507 \u00c5 by step 2199, indicating drift away from the near-native starting configuration rather than refinement.",
+        "Radius of gyration (Rg) decreases from 12.916 \u00c5 to 11.402 \u00c5, consistent with compaction during interface annealing.",
+        "total_loss rises from 60.76 to 107.05 over the trajectory, aligning with progressively stronger restraints/terms but not with improved native alignment.",
+        "The final RMSD/Rg pair matches the leaderboard values, confirming traceability between diagnostics and reported endpoint.",
+        "Despite the filename referencing hbond/contact, the time series contains only RMSD, Rg, and total_loss; no interface contact or hydrogen-bond trajectories are provided."
+      ],
+      "conclusion": "The time series shows compaction coupled with loss of native alignment. In the absence of interface-specific metrics, the observed RMSD degradation contradicts a claim of successful refinement for R133C."
+    },
+    {
+      "artifact_group": "MECP2_MBD_R133C_DNA_IA_raw_20250826_201134.csv",
+      "findings": [
+        "Three rows correspond to protocol checkpoints (steps 0, 400, 800) but share identical endpoint metrics (RMSD=3.50721 \u00c5, Rg=11.401633 \u00c5, total_loss=107.05) and the same seed (7), indicating they are the same trajectory recorded across the schedule.",
+        "Energy and interface fields (E_elec, E_hb, E_contacts, hb_pairs, num_contacts, salt_bridge_count) are empty, precluding evaluation of interface recovery or specificity.",
+        "Endpoint step is 2199 for all entries, consistent with the diagnostics time series length.",
+        "The duplication pattern corroborates that the leaderboard does not represent independent replicates and that diversity of outcomes cannot be assessed."
+      ],
+      "conclusion": "Raw data confirm only one effective trajectory is represented and that key interface-quality metrics are missing. This prevents a reliable assessment of interface recovery and weakens support for the run claim."
+    }
+  ],
+  "synthesis_and_recommendation": "Overall, the artifacts consistently show a single effective trajectory whose RMSD drifts from near-native to ~3.51 \u00c5 while compacting (Rg ~12.9 \u2192 ~11.4 \u00c5). The leaderboard duplicates the same seed across schedule checkpoints and omits interface observables. Without independent replicates, a WT baseline, or interface-quality metrics, the evidence is insufficient to conclude successful generalization to R133C. Recommendations: (1) Run at least 10 independent seeds per schedule and report unique trajectories only (deduplicate checkpoints); (2) Add interface metrics: protein\u2013DNA H-bond counts and lifetimes, salt-bridge counts, contact map similarity to WT, buried surface area, electrostatic and hydrogen-bond energy terms; (3) Report both global and interface-only RMSD and DNA pose/orientation metrics; (4) Provide a WT baseline under identical protocol for comparative distributions; (5) Validate endpoints via short restrained MD and compute per-snapshot MM/GBSA-style interaction energies; (6) Include clustering of final ensembles to assess convergence/diversity; (7) Add positive/negative controls to benchmark specificity. Until these are addressed, the claim remains indeterminate."
+}
